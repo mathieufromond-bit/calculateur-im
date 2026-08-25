@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intérieur Maison — Calculateur technique</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0F1B2D;--navy2:#1E3A5F;--orange:#E85D00;
+  --bg:#F7F4F0;--white:#FFFFFF;--gray:#6B6B6B;
+  --border:#E0D8D0;--success:#1A6B3C;--successbg:#EAF3DE;
+  --warn:#854F0B;--warnbg:#FFF3E6;
+}
+body{font-family:'Segoe UI',Helvetica,sans-serif;background:var(--bg);color:#1a1a1a;min-height:100vh}
+
+/* HEADER */
+header{background:var(--navy);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+header h1{color:#fff;font-size:16px;font-weight:700}
+header span{color:var(--orange)}
+.hdr-right{display:flex;gap:10px;align-items:center}
+.btn-odoo{background:var(--orange);color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-odoo:hover{background:#c44d00}
+
+/* LAYOUT */
+.wrap{display:grid;grid-template-columns:320px 1fr;gap:0;height:calc(100vh - 52px)}
+.panel-left{background:#fff;border-right:1.5px solid var(--border);overflow-y:auto;padding:0}
+.panel-right{overflow-y:auto;padding:20px}
+
+/* FORMULAIRE */
+.form-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+.form-section h3{font-size:11px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.field{margin-bottom:10px}
+label{display:block;font-size:11px;font-weight:600;color:#555;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+input[type=number],input[type=text],select{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;background:#fafafa;outline:none}
+input:focus,select:focus{border-color:var(--orange);background:#fff}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.unit{font-size:10px;color:#aaa;margin-top:2px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.switch-row label{font-size:12px;font-weight:500;color:#444;text-transform:none;letter-spacing:0;margin:0}
+.switch{position:relative;width:36px;height:20px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:20px;transition:.2s}
+.slider:before{content:'';position:absolute;width:14px;height:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.slider{background:var(--orange)}
+input:checked+.slider:before{transform:translateX(16px)}
+
+/* BTN CALCUL */
+.btn-calc{background:var(--orange);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-top:4px;transition:background .2s}
+.btn-calc:hover{background:#c44d00}
+.btn-calc:active{transform:scale(.98)}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px;background:#fff;border-radius:8px 8px 0 0;overflow:hidden}
+.tab{padding:10px 16px;font-size:12px;font-weight:600;color:#888;cursor:pointer;border-bottom:2.5px solid transparent;transition:all .15s;flex:1;text-align:center}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange);background:#FFF3E6}
+.tab-content{display:none}.tab-content.active{display:block}
+
+/* CARDS */
+.card{background:#fff;border-radius:10px;border:1.5px solid var(--border);margin-bottom:14px;overflow:hidden}
+.card-hdr{background:var(--navy);padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.card-hdr h4{color:#fff;font-size:13px;font-weight:700}
+.card-hdr .info{color:#A0B8D0;font-size:11px}
+.card-body{padding:0}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--bg);padding:7px 10px;font-size:10px;font-weight:700;color:#777;text-align:left;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em}
+td{padding:8px 10px;border-bottom:1px solid #F0EBE5;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAF8}
+.td-name{font-weight:600;color:var(--navy)}
+.td-dim{font-family:monospace;font-size:12px;color:#444}
+.td-mat{font-size:11px;color:#888}
+.td-qty{text-align:center;font-weight:700;color:var(--navy)}
+.td-chant{font-size:11px}
+.chant-badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:700;margin:1px;background:#E6F1FB;color:#185FA5}
+.chant-badge.no{background:#F0EBE5;color:#999}
+
+/* BADGE OPTIONS */
+.opt-on{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;background:var(--successbg);color:var(--success);margin:1px}
+.opt-off{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;background:#F0EBE5;color:#aaa;margin:1px}
+
+/* PLAN SVG */
+.plan-wrap{background:#fff;border-radius:10px;border:1.5px solid var(--border);margin-bottom:14px;padding:16px;overflow-x:auto}
+.plan-wrap h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px}
+.plan-actions{display:flex;gap:8px;margin-bottom:10px}
+.btn-sm{background:var(--navy);color:#fff;border:none;padding:6px 14px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer}
+.btn-sm.orange{background:var(--orange)}
+.btn-sm:hover{opacity:.85}
+
+/* ÉTIQUETTE */
+.etiq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:14px}
+.etiq{border:2px solid var(--navy);border-radius:8px;padding:10px;font-size:11px;background:#fff}
+.etiq-hdr{background:var(--navy);margin:-10px -10px 8px;padding:5px 10px;border-radius:6px 6px 0 0;display:flex;justify-content:space-between;align-items:center}
+.etiq-hdr span{color:#fff;font-weight:700;font-size:11px}
+.etiq-client{font-size:10px;color:#888;margin-bottom:4px}
+.etiq-dims{font-family:monospace;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.etiq-mat{font-size:10px;color:#666;margin-bottom:6px}
+.etiq-svg{margin:6px 0}
+.etiq-opts{display:flex;flex-wrap:wrap;gap:2px}
+
+/* DEVIS */
+.devis-section{margin-bottom:14px}
+.devis-section h5{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;padding:0 14px}
+.devis-line{display:flex;align-items:center;padding:7px 14px;border-bottom:1px solid #F0EBE5}
+.devis-line:last-child{border-bottom:none}
+.dl-ref{font-size:11px;color:#aaa;width:80px}
+.dl-desc{flex:1;font-size:13px;color:var(--navy)}
+.dl-qty{width:50px;text-align:center;font-size:12px;color:#555}
+.dl-unit{width:40px;text-align:center;font-size:11px;color:#aaa}
+.dl-pu{width:70px;text-align:right;font-size:12px;color:#555}
+.dl-total{width:80px;text-align:right;font-size:13px;font-weight:700;color:var(--navy)}
+.devis-total{background:var(--navy);padding:12px 14px;border-radius:0 0 8px 8px;display:flex;justify-content:space-between;align-items:center}
+.devis-total span{color:#A0B8D0;font-size:12px}
+.devis-total .montant{color:#fff;font-size:18px;font-weight:700}
+.devis-subtotal{background:#F7F4F0;padding:8px 14px;display:flex;justify-content:space-between;font-size:12px;color:#888}
+.devis-subtotal .val{font-weight:600;color:var(--navy)}
+
+/* OFFRE CLIENT */
+.offre-card{background:var(--navy);border-radius:10px;padding:20px;margin-bottom:14px;color:#fff}
+.offre-card h4{font-size:16px;font-weight:700;margin-bottom:4px}
+.offre-card .sub{color:#A0B8D0;font-size:12px;margin-bottom:16px}
+.offre-prestation{background:rgba(255,255,255,.08);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.offre-prestation .titre{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px}
+.offre-prestation .desc{font-size:11px;color:#A0B8D0}
+.offre-prix{background:var(--orange);border-radius:8px;padding:14px;text-align:center;margin-top:12px}
+.offre-prix .lbl{font-size:11px;color:rgba(255,255,255,.8);margin-bottom:4px}
+.offre-prix .montant{font-size:28px;font-weight:700;color:#fff}
+.offre-acompte{display:flex;gap:8px;margin-top:8px}
+.acompte-box{flex:1;background:rgba(255,255,255,.08);border-radius:6px;padding:8px;text-align:center}
+.acompte-box .pct{font-size:16px;font-weight:700;color:#fff}
+.acompte-box .lbl{font-size:10px;color:#A0B8D0}
+
+/* BSuite CSV preview */
+.csv-preview{background:#1a1a1a;border-radius:8px;padding:14px;overflow-x:auto}
+.csv-preview pre{font-family:monospace;font-size:11px;color:#00FF9D;line-height:1.6;white-space:pre}
+.csv-hdr{color:#FFD700}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:#bbb}
+.empty h3{font-size:15px;color:#999;margin-bottom:8px}
+
+/* RESPONSIVE */
+@media(max-width:700px){.wrap{grid-template-columns:1fr;height:auto}.panel-left{border-right:none;border-bottom:1.5px solid var(--border)}}
+
+/* BANNIÈRE ODOO */
+.odoo-banner{background:var(--navy2);border-bottom:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;gap:16px;font-size:12px;flex-wrap:wrap}
+.odoo-banner.ok{background:#1A3A1A}
+.odoo-banner.err{background:#3A1A1A}
+.odoo-field{display:flex;align-items:center;gap:6px}
+.odoo-field label{color:#A0B8D0;font-size:11px;white-space:nowrap}
+.odoo-field input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:4px 8px;border-radius:4px;font-size:11px;font-family:inherit;width:200px}
+.odoo-field input:focus{outline:none;border-color:var(--orange)}
+.btn-connect{background:var(--orange);color:#fff;border:none;padding:5px 12px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.conn-ok{color:#90EE90;font-weight:600}
+.conn-err{color:#FF9090;font-weight:600}
+.field-tag{background:rgba(232,93,0,.3);color:#FFB080;font-size:10px;padding:1px 5px;border-radius:3px;margin-left:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Intérieur Maison <span>·</span> Calculateur technique</h1>
+  <div class="hdr-right">
+    <span id="odoo-status" style="font-size:11px;color:#A0B8D0">⏳ Connexion Odoo...</span>
+    <button class="btn-odoo" onclick="exportToOdoo()">→ Envoyer dans Odoo</button>
+  </div>
+</header>
+
+
+<!-- BANNIÈRE CONNEXION ODOO -->
+<div class="odoo-banner" id="odooBanner">
+  <div class="odoo-field">
+    <label>URL Odoo</label>
+    <input type="text" id="oUrl" placeholder="https://interieur-maison-xxx.dev.odoo.com">
+  </div>
+  <div class="odoo-field">
+    <label>Base de données</label>
+    <input type="text" id="oDb" placeholder="interieur-maison-xxx-test-36224252">
+  </div>
+  <div class="odoo-field">
+    <label>Login</label>
+    <input type="email" id="oLogin" placeholder="admin@...">
+  </div>
+  <div class="odoo-field">
+    <label>Mot de passe</label>
+    <input type="password" id="oPwd">
+  </div>
+  <div class="odoo-field">
+    <label>ID Lead</label>
+    <input type="number" id="oLeadId" placeholder="ex: 5" style="width:70px">
+  </div>
+  <button class="btn-connect" onclick="loadFromOdoo()">⚡ Charger depuis Odoo</button>
+  <span id="connStatus" style="color:#A0B8D0;font-size:11px"></span>
+</div>
+
+<div class="wrap">
+
+<!-- PANEL GAUCHE : FORMULAIRE -->
+<div class="panel-left">
+
+  <div class="form-section">
+    <h3>Client & projet</h3>
+    <div class="field"><label>Nom du client</label><input type="text" id="client" placeholder="ex: Famille Dupont" oninput="auto()"></div>
+    <div class="field"><label>Type de meuble</label>
+      <select id="type" onchange="onTypeChange()">
+        <option value="">— Choisir —</option>
+        <option value="bibliotheque">Bibliothèque</option>
+        <option value="dressing">Dressing</option>
+        <option value="cuisine">Cuisine</option>
+        <option value="bureau">Bureau</option>
+        <option value="rangement">Rangement</option>
+      </select>
+    </div>
+    <div class="field"><label>Style</label>
+      <select id="style" oninput="auto()">
+        <option value="Moderne">Moderne / Épuré</option>
+        <option value="Scandinave">Scandinave</option>
+        <option value="Classique">Classique / Élégant</option>
+        <option value="Industriel">Industriel</option>
+        <option value="Naturel">Naturel / Chaleureux</option>
+      </select>
+    </div>
+    <div class="field"><label>Couleur / finition</label>
+      <input type="text" id="couleur" placeholder="ex: Blanc mat · Gris anthracite" oninput="auto()">
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Mesures brutes pièce (cm)</h3>
+    <div class="field-row">
+      <div class="field"><label>Largeur</label><input type="number" id="L" placeholder="320" oninput="auto()"><div class="unit">cm</div></div>
+      <div class="field"><label>Longueur</label><input type="number" id="P" placeholder="40" oninput="auto()"><div class="unit">cm</div></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Hauteur plafond</label><input type="number" id="H" placeholder="240" oninput="auto()"><div class="unit">cm</div></div>
+      <div class="field"><label>Nb colonnes</label><input type="number" id="nbCol" placeholder="3" min="1" max="10" oninput="auto()"><div class="unit">colonnes</div></div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Options construction</h3>
+    <div class="switch-row"><label>Corniche plafond</label><label class="switch"><input type="checkbox" id="corniche" onchange="auto()"><span class="slider"></span></label></div>
+    <div class="field" id="corniche-h" style="display:none;margin-top:6px"><label>Hauteur corniche (mm)</label><input type="number" id="hCorniche" value="60" oninput="auto()"></div>
+    <div class="switch-row"><label>Portes battantes</label><label class="switch"><input type="checkbox" id="portes" onchange="auto()"><span class="slider"></span></label></div>
+    <div class="switch-row"><label>Tiroirs</label><label class="switch"><input type="checkbox" id="tiroirs" onchange="auto()"><span class="slider"></span></label></div>
+    <div class="field" id="tiroirs-nb" style="display:none;margin-top:6px"><label>Nb de tiroirs</label><input type="number" id="nbTiroirs" value="2" min="1" oninput="auto()"></div>
+    <div class="switch-row"><label>Éclairage LED</label><label class="switch"><input type="checkbox" id="led" onchange="auto()"><span class="slider"></span></label></div>
+    <div class="switch-row"><label>Perforations tablettes</label><label class="switch"><input type="checkbox" id="perfo" checked onchange="auto()"><span class="slider"></span></label></div>
+    <div class="switch-row"><label>Socle / pieds réglables</label><label class="switch"><input type="checkbox" id="socle" checked onchange="auto()"><span class="slider"></span></label></div>
+  </div>
+
+  <div class="form-section">
+    <h3>Contraintes particulières</h3>
+    <div class="switch-row"><label>Irrégularité mur gauche</label><label class="switch"><input type="checkbox" id="irregG" onchange="auto()"><span class="slider"></span></label></div>
+    <div class="switch-row"><label>Irrégularité mur droit</label><label class="switch"><input type="checkbox" id="irregD" onchange="auto()"><span class="slider"></span></label></div>
+    <div class="switch-row"><label>Prise / interrupteur à intégrer</label><label class="switch"><input type="checkbox" id="prise" onchange="auto()"><span class="slider"></span></label></div>
+  </div>
+
+  <div class="form-section">
+    <button class="btn-calc" onclick="calc()">⚡ Calculer le projet</button>
+  </div>
+
+</div>
+
+<!-- PANEL DROIT : RÉSULTATS -->
+<div class="panel-right" id="results">
+  <div class="empty">
+    <h3>Remplissez les mesures et cliquez "Calculer"</h3>
+    <p style="font-size:13px">Le calculateur génèrera automatiquement la liste de débit,<br>le plan 2D, les étiquettes et le devis Odoo.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ─── RÈGLES ROBIN (valeurs par défaut — à affiner) ────────────
+const REGLES = {
+  ep_caisson: 18,      // épaisseur panneau caisson mm
+  ep_fond: 8,          // épaisseur fond mm
+  ep_facade: 18,       // épaisseur façade mm
+  chant_ep: 1,         // épaisseur chant ABS mm
+  jeu_haut: 5,         // jeu plafond mm
+  jeu_bas: 3,          // jeu sol mm
+  h_pied: 100,         // hauteur pied réglable mm
+  jeu_mur: 2,          // jeu côté mur mm (chaque côté)
+  jeu_facade: 2,       // jeu entre 2 portes mm
+  jeu_facade_cote: 2,  // jeu façade / côté caisson mm
+  overlay: 9,          // recouvrement façade / caisson mm
+  rainure_pos: 8,      // position rainure fond depuis bas mm
+  rainure_prof: 8,     // profondeur rainure mm
+  rainure_larg: 8,     // largeur rainure mm
+  perf_pas: 32,        // pas perforations mm
+  perf_debut: 64,      // position 1er trou depuis bas mm
+  tiroir_ded_l: 25,    // déduction largeur tiroir mm
+  tiroir_ded_p: 50,    // déduction profondeur tiroir mm
+  nb_charn_bas: 2,     // nb charnières façade <900mm
+  nb_charn_haut: 3,    // nb charnières façade >900mm
+  h_tablette: 300,     // hauteur entre tablettes (mm, pas fixe)
+  prix_panneau: 45,    // €/m² panneau mélaminé
+  prix_mdf: 85,        // €/m² MDF laqué
+  prix_charniere: 8,   // €/pièce
+  prix_glissiere: 35,  // €/paire
+  prix_taquet: 0.8,    // €/pièce
+  prix_led: 25,        // €/mètre
+  prix_pose: 450,      // €/jour
+  marge: 0.35,         // marge interne 35%
+};
+
+// ─── ÉCOUTES ──────────────────────────────────────────────────
+document.getElementById('corniche').addEventListener('change',function(){
+  document.getElementById('corniche-h').style.display=this.checked?'block':'none';
+});
+document.getElementById('tiroirs').addEventListener('change',function(){
+  document.getElementById('tiroirs-nb').style.display=this.checked?'block':'none';
+});
+
+function onTypeChange(){
+  const t=document.getElementById('type').value;
+  if(t==='bibliotheque'){document.getElementById('perfo').checked=true;document.getElementById('portes').checked=false;}
+  else if(t==='dressing'){document.getElementById('portes').checked=true;document.getElementById('tiroirs').checked=true;document.getElementById('tiroirs-nb').style.display='block';}
+  auto();
+}
+
+function auto(){
+  if(document.getElementById('L').value&&document.getElementById('H').value&&document.getElementById('type').value){
+    calc();
+  }
+}
+
+// ─── CALCUL PRINCIPAL ─────────────────────────────────────────
+function calc(){
+  const L    = parseFloat(document.getElementById('L').value)||320;
+  const P    = parseFloat(document.getElementById('P').value)||40;
+  const H    = parseFloat(document.getElementById('H').value)||240;
+  const nCol = parseInt(document.getElementById('nbCol').value)||3;
+  const type = document.getElementById('type').value||'bibliotheque';
+  const client=document.getElementById('client').value||'Client';
+  const style=document.getElementById('style').value;
+  const couleur=document.getElementById('couleur').value||'Blanc mat';
+  const hasCorniche=document.getElementById('corniche').checked;
+  const hCorniche=hasCorniche?parseFloat(document.getElementById('hCorniche').value||60):0;
+  const hasPortes=document.getElementById('portes').checked;
+  const hasTiroirs=document.getElementById('tiroirs').checked;
+  const nbTiroirs=hasTiroirs?parseInt(document.getElementById('nbTiroirs').value||2):0;
+  const hasLed=document.getElementById('led').checked;
+  const hasPerfo=document.getElementById('perfo').checked;
+  const hasSocle=document.getElementById('socle').checked;
+  const R=REGLES;
+
+  // ── DIMENSIONS NETTES ──────────────────────────────────────
+  // Largeur nette totale (mm)
+  const L_mm = L*10;
+  const P_mm = P*10;
+  const H_mm = H*10;
+
+  // Hauteur utile (mesure brute - jeux - corniche - pied)
+  const h_ded = R.jeu_haut + R.jeu_bas + (hasSocle?R.h_pied:0) + hCorniche;
+  const H_util = H_mm - h_ded;
+
+  // Largeur utile par colonne (déduction murs + chants)
+  const L_util = L_mm - R.jeu_mur*2;
+  const L_col_ext = Math.round(L_util / nCol); // largeur externe d'une colonne
+  const L_col_int = L_col_ext - R.ep_caisson*2; // largeur intérieure
+
+  // Profondeur utile
+  const P_util = P_mm - (hasPortes ? R.ep_facade : 0);
+
+  // Hauteur colonne (intérieure)
+  const H_col_ext = H_util;
+  const H_col_int = H_col_ext - R.ep_caisson*2 - R.ep_fond; // fond en bas
+
+  // Nb tablettes (hauteur entre tablettes ~300mm)
+  const nbTablettes = Math.max(1, Math.floor(H_col_int / 300) - 1);
+
+  // Hauteur façade par colonne
+  const h_facade = H_col_ext - R.jeu_facade_cote*2;
+  const nbCharniereFacade = h_facade > 900 ? R.nb_charn_haut : R.nb_charn_bas;
+
+  // ── LISTE DE DÉBIT ─────────────────────────────────────────
+  const panels = [];
+
+  // Montants verticaux (côtés)
+  panels.push({
+    nom:'Montant gauche', type:'montant',
+    L:H_col_ext, l:P_util, ep:R.ep_caisson,
+    mat:'Mélaminé '+couleur, qte:1,
+    chants:{haut:true,bas:true,av:true,ar:false},
+    options:{rainure:true,perfo:hasPerfo,pos:'gauche'}
+  });
+  panels.push({
+    nom:'Montant droit', type:'montant',
+    L:H_col_ext, l:P_util, ep:R.ep_caisson,
+    mat:'Mélaminé '+couleur, qte:1,
+    chants:{haut:true,bas:true,av:true,ar:false},
+    options:{rainure:true,perfo:hasPerfo,pos:'droit'}
+  });
+
+  // Montants intermédiaires
+  for(let i=1;i<nCol;i++){
+    panels.push({
+      nom:`Séparation col. ${i}/${i+1}`, type:'separation',
+      L:H_col_ext, l:P_util, ep:R.ep_caisson,
+      mat:'Mélaminé '+couleur, qte:1,
+      chants:{haut:true,bas:true,av:true,ar:false},
+      options:{rainure:true,perfo:hasPerfo,pos:'centre'}
+    });
+  }
+
+  // Dessus et dessous
+  const l_horiz = L_util - R.ep_caisson*2;
+  panels.push({
+    nom:'Dessus', type:'horiz',
+    L:l_horiz, l:P_util, ep:R.ep_caisson,
+    mat:'Mélaminé '+couleur, qte:1,
+    chants:{haut:false,bas:false,av:true,ar:false},
+    options:{rainure:false,perfo:false}
+  });
+  panels.push({
+    nom:'Dessous', type:'horiz',
+    L:l_horiz, l:P_util, ep:R.ep_caisson,
+    mat:'Mélaminé '+couleur, qte:1,
+    chants:{haut:false,bas:false,av:true,ar:false},
+    options:{rainure:false,perfo:false}
+  });
+
+  // Fonds par colonne
+  const l_fond_col = L_col_int + R.rainure_larg*2 - 2; // glisse dans la rainure
+  const h_fond_col = H_col_int + R.rainure_larg + R.rainure_pos - 2;
+  panels.push({
+    nom:'Fond colonne', type:'fond',
+    L:h_fond_col, l:l_fond_col, ep:R.ep_fond,
+    mat:'HDF blanc', qte:nCol,
+    chants:{haut:false,bas:false,av:false,ar:false},
+    options:{rainure:false,perfo:false}
+  });
+
+  // Tablettes ajustables
+  const l_tablette = L_col_int - 1; // jeu 0.5mm par côté
+  panels.push({
+    nom:'Tablette ajustable', type:'tablette',
+    L:l_tablette, l:P_util-20, ep:R.ep_caisson,
+    mat:'Mélaminé '+couleur, qte:nCol*nbTablettes,
+    chants:{haut:false,bas:false,av:true,ar:false},
+    options:{rainure:false,perfo:false}
+  });
+
+  // Façades si portes
+  const nbFacades = hasPortes ? nCol*2 : 0;
+  const l_facade = Math.round(L_col_ext/2) - Math.round(R.jeu_facade/2) - R.jeu_facade_cote;
+  if(hasPortes){
+    panels.push({
+      nom:'Façade porte battante', type:'facade',
+      L:h_facade, l:l_facade, ep:R.ep_facade,
+      mat:'MDF laqué '+couleur, qte:nbFacades,
+      chants:{haut:true,bas:true,av:true,ar:true},
+      options:{rainure:false,perfo:false,facade:true}
+    });
+  }
+
+  // Tiroirs
+  const l_tiroir = L_col_int - R.tiroir_ded_l;
+  const p_tiroir = P_util - R.tiroir_ded_p;
+  const h_tiroir = 150; // hauteur standard
+  if(hasTiroirs){
+    panels.push({
+      nom:'Façade tiroir', type:'tiroir_facade',
+      L:h_tiroir+R.jeu_facade_cote, l:l_facade, ep:R.ep_facade,
+      mat:'MDF laqué '+couleur, qte:nbTiroirs,
+      chants:{haut:true,bas:true,av:true,ar:true},
+      options:{rainure:false,perfo:false}
+    });
+    panels.push({
+      nom:'Côté tiroir', type:'tiroir_cote',
+      L:p_tiroir, l:h_tiroir, ep:15,
+      mat:'Contreplaqué bouleau 15mm', qte:nbTiroirs*2,
+      chants:{haut:false,bas:false,av:false,ar:false},
+      options:{rainure:true,perfo:false}
+    });
+    panels.push({
+      nom:'Fond tiroir', type:'tiroir_fond',
+      L:l_tiroir+10, l:p_tiroir, ep:R.ep_fond,
+      mat:'HDF blanc', qte:nbTiroirs,
+      chants:{haut:false,bas:false,av:false,ar:false},
+      options:{rainure:false,perfo:false}
+    });
+  }
+
+  // Socle
+  if(hasSocle){
+    panels.push({
+      nom:'Panneau de socle avant', type:'socle',
+      L:L_util, l:R.h_pied-3, ep:R.ep_caisson,
+      mat:'Mélaminé '+couleur, qte:1,
+      chants:{haut:false,bas:false,av:true,ar:false},
+      options:{rainure:false,perfo:false}
+    });
+  }
+
+  // ── QUINCAILLERIE ─────────────────────────────────────────
+  const quin = [];
+  if(hasPortes){
+    const nbCharnTotal = nbFacades * nbCharniereFacade;
+    quin.push({ref:'CHARN-110',desc:'Charnière Blum Clip Top 110° soft-close',qte:nbCharnTotal,pu:R.prix_charniere});
+  }
+  if(hasTiroirs){
+    quin.push({ref:'GLIS-TDM',desc:'Glissière Blum Tandem Plus Blumotion',qte:nbTiroirs,pu:R.prix_glissiere});
+  }
+  if(hasPerfo){
+    const nbTaquets = nCol * nbTablettes * 4;
+    quin.push({ref:'TAQ-CYL',desc:'Taquet tablette cylindrique ø5mm',qte:nbTaquets,pu:R.prix_taquet});
+  }
+  if(hasLed){
+    const ml_led = Math.round(nCol * L_col_int / 1000 * 10) / 10;
+    quin.push({ref:'LED-18V',desc:'Bandeau LED 18V warm white IP20',qte:ml_led,pu:R.prix_led,unit:'ml'});
+  }
+  if(hasSocle){
+    quin.push({ref:'PIED-REG',desc:`Pied réglable ${R.h_pied}mm`,qte:(nCol+1)*2,pu:2.5});
+  }
+
+  // ── CALCUL SURFACES & PRIX ────────────────────────────────
+  let totalSurface=0;
+  panels.forEach(p=>{
+    p.surface = Math.round(p.L*p.l*p.qte/1e6*100)/100; // m²
+    totalSurface+=p.surface;
+  });
+
+  const panneaux_bruts = panels.filter(p=>p.type!=='facade'&&p.type!=='tiroir_facade');
+  const facades = panels.filter(p=>p.type==='facade'||p.type==='tiroir_facade');
+
+  const prix_panneaux = panneaux_bruts.reduce((s,p)=>s+p.surface*(p.mat.includes('HDF')?15:p.mat.includes('Contreplaqué')?35:R.prix_panneau),0);
+  const prix_facades  = facades.reduce((s,p)=>s+p.surface*R.prix_mdf,0);
+  const prix_quin     = quin.reduce((s,q)=>s+q.qte*q.pu,0);
+  const prix_pose     = R.prix_pose * Math.ceil((panels.reduce((s,p)=>s+p.qte,0))/20);
+  const total_ht      = Math.round((prix_panneaux+prix_facades+prix_quin+prix_pose)*100)/100;
+  const total_client  = Math.round(total_ht*(1+R.marge)*100)/100;
+  const tva           = Math.round(total_client*0.21*100)/100;
+  const total_tvac    = Math.round((total_client+tva)*100)/100;
+  const acompte       = Math.round(total_tvac*0.4*100)/100;
+  const solde         = Math.round((total_tvac-acompte)*100)/100;
+
+  // ── BSuite CSV ────────────────────────────────────────────
+  const csvRows = [];
+  csvRows.push('qty;article;material;partname;width;height;thickness;rotation;margin;priority;grainDirection;description;customer;job');
+  panels.forEach(p=>{
+    const chantCode = [p.chants.av?1:0,p.chants.ar?1:0,p.chants.haut?1:0,p.chants.bas?1:0].join('');
+    for(let i=0;i<p.qte;i++){
+      csvRows.push([
+        1,
+        p.mat.split(' ')[0].toUpperCase().substring(0,8),
+        p.mat,
+        `${p.nom}${p.qte>1?` (${i+1}/${p.qte})`:''}`,
+        p.l, p.L, p.ep,
+        0, 0, 1, 0,
+        `Chants:${chantCode} Rainure:${p.options.rainure?1:0} Perfo:${p.options.perfo?1:0}`,
+        client,
+        `IM-${Date.now().toString(36).toUpperCase()}`
+      ].join(';'));
+    }
+  });
+
+  // ── RENDU ──────────────────────────────────────────────────
+  renderResults({panels,quin,csvRows,L_mm,H_util,P_util,L_col_ext,L_col_int,H_col_ext,nCol,
+    prix_panneaux,prix_facades,prix_quin,prix_pose,total_ht,total_client,tva,total_tvac,acompte,solde,
+    client,type,style,couleur,hasPortes,hasTiroirs,nbTiroirs,hasLed,hasPerfo,hasSocle,hasCorniche,hCorniche,
+    nbTablettes,nbFacades,L,H,P});
+
+  window._lastResult={panels,quin,csvRows,client,type,total_tvac,acompte,solde};
+}
+
+// ─── RENDU ────────────────────────────────────────────────────
+function renderResults(d){
+  const r=document.getElementById('results');
+  r.innerHTML=`
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('debit',this)">📋 Liste de débit</div>
+    <div class="tab" onclick="showTab('plan',this)">📐 Plan 2D</div>
+    <div class="tab" onclick="showTab('etiq',this)">🏷️ Étiquettes</div>
+    <div class="tab" onclick="showTab('devis',this)">💶 Devis</div>
+    <div class="tab" onclick="showTab('bsuite',this)">⚙️ BSuite CSV</div>
+  </div>
+  ${renderDebit(d)}
+  ${renderPlan(d)}
+  ${renderEtiq(d)}
+  ${renderDevis(d)}
+  ${renderBsuite(d)}
+  `;
+  showTab('debit');
+}
+
+function showTab(id,el){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tc-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  else document.querySelector('.tab').classList.add('active');
+}
+
+// ── LISTE DE DÉBIT ──────────────────────────────────────────
+function renderDebit(d){
+  const rows=d.panels.map(p=>`
+    <tr>
+      <td class="td-name">${p.nom}</td>
+      <td class="td-dim">${p.L} × ${p.l} × ${p.ep}</td>
+      <td class="td-mat">${p.mat}</td>
+      <td class="td-qty">${p.qte}</td>
+      <td class="td-dim">${(p.surface).toFixed(2)} m²</td>
+      <td class="td-chant">${chantBadges(p.chants)}</td>
+      <td>${optBadges(p.options)}</td>
+    </tr>`).join('');
+  const totalPanels=d.panels.reduce((s,p)=>s+p.qte,0);
+  const totalSurf=d.panels.reduce((s,p)=>s+p.surface,0).toFixed(2);
+  return `<div class="tab-content active" id="tc-debit">
+  <div class="card">
+    <div class="card-hdr"><h4>Liste de débit — ${d.client}</h4><span class="info">${totalPanels} pièces · ${totalSurf} m²</span></div>
+    <div class="card-body">
+      <table>
+        <tr><th>Nom panneau</th><th>L × l × ep (mm)</th><th>Matière</th><th>Qté</th><th>Surface</th><th>Chants</th><th>Options</th></tr>
+        ${rows}
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><h4>Quincaillerie</h4><span class="info">${d.quin.length} références</span></div>
+    <div class="card-body">
+      <table>
+        <tr><th>Réf.</th><th>Description</th><th>Qté</th><th>Unité</th></tr>
+        ${d.quin.map(q=>`<tr><td class="td-mat">${q.ref}</td><td class="td-name">${q.desc}</td><td class="td-qty">${q.qte}</td><td class="td-mat">${q.unit||'pcs'}</td></tr>`).join('')}
+      </table>
+    </div>
+  </div>
+  <div style="padding:12px 0;display:flex;gap:10px">
+    <button class="btn-sm orange" onclick="downloadCSV()">⬇ Export CSV BSuite</button>
+    <button class="btn-sm" onclick="showTab('bsuite',null);document.querySelectorAll('.tab')[4].classList.add('active')">Voir CSV</button>
+  </div>
+  </div>`;
+}
+
+function chantBadges(c){
+  return [['AV',c.av],['AR',c.ar],['H',c.haut],['B',c.bas]].map(([l,v])=>`<span class="chant-badge${v?'':' no'}">${l}</span>`).join('');
+}
+function optBadges(o){
+  const items=[];
+  if(o.rainure!==undefined)items.push([o.rainure,'Rainure']);
+  if(o.perfo!==undefined)items.push([o.perfo,'Perfo']);
+  if(o.facade)items.push([true,'Façade']);
+  return items.map(([v,l])=>`<span class="${v?'opt-on':'opt-off'}">${l}</span>`).join('');
+}
+
+// ── PLAN 2D SVG ─────────────────────────────────────────────
+function renderPlan(d){
+  const scale=0.06; // 1mm = 0.06px
+  const W=d.L_mm*scale, H=d.H_util*scale, MARGIN=40;
+  const colW=d.L_col_ext*scale;
+  const ep=d.panels[0].ep*scale||1;
+  const SVG_W=W+MARGIN*2+80, SVG_H=H+MARGIN*2+60;
+
+  let svg=`<svg width="${SVG_W}" height="${SVG_H}" viewBox="0 0 ${SVG_W} ${SVG_H}" style="max-width:100%;font-family:Calibri,sans-serif">
+  <rect width="${SVG_W}" height="${SVG_H}" fill="#fff"/>
+  <!-- Grille légère -->
+  <defs><pattern id="grid" width="${100*scale}" height="${100*scale}" patternUnits="userSpaceOnUse">
+    <path d="M ${100*scale} 0 L 0 0 0 ${100*scale}" fill="none" stroke="#F0EBE5" stroke-width="0.5"/>
+  </pattern></defs>
+  <rect x="${MARGIN}" y="${MARGIN}" width="${W}" height="${H}" fill="url(#grid)" stroke="#DDD" stroke-width="0.5"/>
+
+  <!-- Caisson extérieur -->
+  <rect x="${MARGIN}" y="${MARGIN}" width="${W}" height="${H}" fill="none" stroke="#0F1B2D" stroke-width="1.5"/>
+
+  <!-- Dessus et dessous -->
+  <rect x="${MARGIN}" y="${MARGIN}" width="${W}" height="${ep}" fill="#C49A6C" stroke="#8B5E3C" stroke-width="0.5"/>
+  <rect x="${MARGIN}" y="${MARGIN+H-ep}" width="${W}" height="${ep}" fill="#C49A6C" stroke="#8B5E3C" stroke-width="0.5"/>`;
+
+  // Montants et séparations
+  for(let i=0;i<=d.nCol;i++){
+    const x=MARGIN+i*colW;
+    svg+=`<rect x="${x}" y="${MARGIN}" width="${ep}" height="${H}" fill="#C49A6C" stroke="#8B5E3C" stroke-width="0.5"/>`;
+  }
+
+  // Tablettes
+  const nbT=d.nbTablettes;
+  const hStep=(d.H_col_ext*scale - ep*2)/( nbT+1);
+  for(let t=1;t<=nbT;t++){
+    const y=MARGIN+ep+t*hStep;
+    for(let c=0;c<d.nCol;c++){
+      const x=MARGIN+ep+c*colW;
+      svg+=`<line x1="${x}" y1="${y}" x2="${x+colW-ep*2}" y2="${y}" stroke="#A0B8D0" stroke-width="${ep*0.6}" stroke-dasharray="4 2"/>`;
+    }
+  }
+
+  // Portes
+  if(d.hasPortes){
+    const fW=colW/2*0.92;
+    for(let c=0;c<d.nCol;c++){
+      for(let p=0;p<2;p++){
+        const x=MARGIN+ep+c*colW+p*fW+fW*0.04;
+        svg+=`<rect x="${x}" y="${MARGIN+ep*1.2}" width="${fW*0.96}" height="${d.H_col_ext*scale-ep*2.4}" fill="#EEF0FA" stroke="#534AB7" stroke-width="0.8" rx="1"/>`;
+        // Arc poignée
+        svg+=`<line x1="${x+(p===0?fW*0.8:fW*0.2)}" y1="${MARGIN+d.H_col_ext*scale/2-15}" x2="${x+(p===0?fW*0.8:fW*0.2)}" y2="${MARGIN+d.H_col_ext*scale/2+15}" stroke="#534AB7" stroke-width="2"/>`;
+      }
+    }
+  }
+
+  // Cotes
+  svg+=`
+  <!-- Cote largeur totale -->
+  <line x1="${MARGIN}" y1="${MARGIN+H+18}" x2="${MARGIN+W}" y2="${MARGIN+H+18}" stroke="#E85D00" stroke-width="0.8"/>
+  <line x1="${MARGIN}" y1="${MARGIN+H+12}" x2="${MARGIN}" y2="${MARGIN+H+24}" stroke="#E85D00" stroke-width="0.8"/>
+  <line x1="${MARGIN+W}" y1="${MARGIN+H+12}" x2="${MARGIN+W}" y2="${MARGIN+H+24}" stroke="#E85D00" stroke-width="0.8"/>
+  <text x="${MARGIN+W/2}" y="${MARGIN+H+30}" text-anchor="middle" fill="#E85D00" font-size="9" font-weight="bold">${d.L_mm} mm</text>
+
+  <!-- Cote hauteur utile -->
+  <line x1="${MARGIN+W+12}" y1="${MARGIN}" x2="${MARGIN+W+12}" y2="${MARGIN+H}" stroke="#E85D00" stroke-width="0.8"/>
+  <line x1="${MARGIN+W+6}" y1="${MARGIN}" x2="${MARGIN+W+18}" y2="${MARGIN}" stroke="#E85D00" stroke-width="0.8"/>
+  <line x1="${MARGIN+W+6}" y1="${MARGIN+H}" x2="${MARGIN+W+18}" y2="${MARGIN+H}" stroke="#E85D00" stroke-width="0.8"/>
+  <text x="${MARGIN+W+26}" y="${MARGIN+H/2}" text-anchor="middle" fill="#E85D00" font-size="9" font-weight="bold" transform="rotate(90,${MARGIN+W+26},${MARGIN+H/2})">${d.H_util} mm</text>
+
+  <!-- Labels colonnes -->`;
+  for(let c=0;c<d.nCol;c++){
+    const cx=MARGIN+ep+c*colW+colW/2;
+    svg+=`<text x="${cx}" y="${MARGIN+14}" text-anchor="middle" fill="#666" font-size="8">Col. ${c+1}</text>`;
+    svg+=`<text x="${cx}" y="${MARGIN+24}" text-anchor="middle" fill="#888" font-size="7">${Math.round(d.L_col_int)} mm</text>`;
+  }
+
+  // Titre
+  svg+=`<text x="${MARGIN}" y="${MARGIN-10}" fill="#0F1B2D" font-size="10" font-weight="bold">Vue de face — ${d.client} — ${d.type} ${d.style}</text>`;
+  svg+=`</svg>`;
+
+  return `<div class="tab-content" id="tc-plan">
+  <div class="plan-wrap">
+    <h4>Plan 2D — Vue de face (échelle ~1:${Math.round(1/0.06*10)})</h4>
+    <div class="plan-actions">
+      <button class="btn-sm" onclick="downloadSVG()">⬇ Export SVG</button>
+      <button class="btn-sm orange">→ Planner 5D</button>
+    </div>
+    <div id="planSVG">${svg}</div>
+  </div>
+  </div>`;
+}
+
+// ── ÉTIQUETTES ──────────────────────────────────────────────
+function renderEtiq(d){
+  const etiqHTML=d.panels.map(p=>{
+    const miniSVG=makeMiniSVG(p);
+    return `<div class="etiq">
+      <div class="etiq-hdr">
+        <span>${p.nom}</span>
+        <span style="color:#A0B8D0;font-size:9px">${p.type.toUpperCase()}</span>
+      </div>
+      <div class="etiq-client">${d.client}</div>
+      <div class="etiq-dims">${p.L} × ${p.l} × ${p.ep} mm</div>
+      <div class="etiq-mat">${p.mat} · Qté: ${p.qte}</div>
+      <div class="etiq-svg">${miniSVG}</div>
+      <div class="etiq-opts">
+        ${p.chants.av?'<span class="opt-on">Chant AV</span>':''}
+        ${p.chants.haut?'<span class="opt-on">Chant H</span>':''}
+        ${p.chants.bas?'<span class="opt-on">Chant B</span>':''}
+        ${p.options.rainure?'<span class="opt-on">Rainure</span>':''}
+        ${p.options.perfo?'<span class="opt-on">Perfo ø5</span>':''}
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="tab-content" id="tc-etiq">
+  <div class="card" style="margin-bottom:10px">
+    <div class="card-hdr"><h4>Étiquettes panneaux</h4><span class="info">${d.panels.reduce((s,p)=>s+p.qte,0)} étiquettes</span></div>
+  </div>
+  <div class="etiq-grid">${etiqHTML}</div>
+  </div>`;
+}
+
+function makeMiniSVG(p){
+  const scx=Math.min(150/p.l,60/p.L), scy=Math.min(60/p.L,150/p.l);
+  const sc=Math.min(scx,scy,1);
+  const W=p.l*sc, H=p.L*sc;
+  let s=`<svg width="${W+20}" height="${H+10}" style="display:block">`;
+  s+=`<rect x="5" y="2" width="${W}" height="${H}" fill="#F7F4F0" stroke="#0F1B2D" stroke-width="1"/>`;
+  if(p.chants.av)s+=`<rect x="5" y="2" width="3" height="${H}" fill="#E85D00"/>`;
+  if(p.chants.ar)s+=`<rect x="${5+W-3}" y="2" width="3" height="${H}" fill="#E85D00"/>`;
+  if(p.chants.haut)s+=`<rect x="5" y="2" width="${W}" height="3" fill="#E85D00"/>`;
+  if(p.chants.bas)s+=`<rect x="5" y="${2+H-3}" width="${W}" height="3" fill="#E85D00"/>`;
+  if(p.options.rainure){
+    const rpos=8*sc;
+    s+=`<line x1="${5+rpos}" y1="2" x2="${5+rpos}" y2="${2+H}" stroke="#185FA5" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+  }
+  if(p.options.perfo){
+    for(let y=16;y<H-8;y+=32*sc){
+      if(p.options.pos==='gauche')s+=`<circle cx="${5+W-6}" cy="${2+y}" r="2" fill="#185FA5"/>`;
+      else if(p.options.pos==='droit')s+=`<circle cx="${5+6}" cy="${2+y}" r="2" fill="#185FA5"/>`;
+      else{s+=`<circle cx="${5+6}" cy="${2+y}" r="2" fill="#185FA5"/>`;s+=`<circle cx="${5+W-6}" cy="${2+y}" r="2" fill="#185FA5"/>`;}
+    }
+  }
+  s+=`<text x="${5+W/2}" y="${2+H/2+3}" text-anchor="middle" font-size="7" fill="#888" font-family="monospace">${p.L}×${p.l}</text>`;
+  s+='</svg>';
+  return s;
+}
+
+// ── DEVIS ───────────────────────────────────────────────────
+function renderDevis(d){
+  const lignesPanneaux=d.panels.map(p=>`
+    <div class="devis-line">
+      <div class="dl-ref">${p.type.substring(0,4).toUpperCase()}</div>
+      <div class="dl-desc">${p.nom} — ${p.mat} ${p.L}×${p.l}×${p.ep}mm</div>
+      <div class="dl-qty">${p.qte}</div>
+      <div class="dl-unit">pcs</div>
+      <div class="dl-pu">${(p.surface*(p.mat.includes('HDF')?15:p.mat.includes('Contreplaqué')?35:p.mat.includes('MDF')?REGLES.prix_mdf:REGLES.prix_panneau)/p.qte).toFixed(0)}€/m²</div>
+      <div class="dl-total">${(p.surface*(p.mat.includes('HDF')?15:p.mat.includes('Contreplaqué')?35:p.mat.includes('MDF')?REGLES.prix_mdf:REGLES.prix_panneau)).toFixed(2)}€</div>
+    </div>`).join('');
+
+  const lignesQuin=d.quin.map(q=>`
+    <div class="devis-line">
+      <div class="dl-ref">${q.ref.substring(0,6)}</div>
+      <div class="dl-desc">${q.desc}</div>
+      <div class="dl-qty">${q.qte}</div>
+      <div class="dl-unit">${q.unit||'pcs'}</div>
+      <div class="dl-pu">${q.pu.toFixed(2)}€</div>
+      <div class="dl-total">${(q.qte*q.pu).toFixed(2)}€</div>
+    </div>`).join('');
+
+  return `<div class="tab-content" id="tc-devis">
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+    <!-- DEVIS INTERNE -->
+    <div class="card">
+      <div class="card-hdr"><h4>🔒 Devis interne (Valérie)</h4><span class="info">Confidentiel</span></div>
+      <div class="card-body">
+        <div class="devis-section">
+          <h5>Panneaux & matières</h5>
+          ${lignesPanneaux}
+        </div>
+        <div class="devis-section">
+          <h5>Quincaillerie</h5>
+          ${lignesQuin}
+        </div>
+        <div class="devis-section">
+          <h5>Pose & déplacement</h5>
+          <div class="devis-line">
+            <div class="dl-ref">POSE</div>
+            <div class="dl-desc">Pose journée technicien</div>
+            <div class="dl-qty">${Math.ceil(d.panels.reduce((s,p)=>s+p.qte,0)/20)}</div>
+            <div class="dl-unit">jour</div>
+            <div class="dl-pu">${REGLES.prix_pose}€</div>
+            <div class="dl-total">${(REGLES.prix_pose*Math.ceil(d.panels.reduce((s,p)=>s+p.qte,0)/20)).toFixed(2)}€</div>
+          </div>
+          <div class="devis-line">
+            <div class="dl-ref">DEPL</div>
+            <div class="dl-desc">Déplacement & logistique</div>
+            <div class="dl-qty">1</div>
+            <div class="dl-unit">forf.</div>
+            <div class="dl-pu">75€</div>
+            <div class="dl-total">75.00€</div>
+          </div>
+        </div>
+        <div class="devis-subtotal"><span>Coût de revient</span><span class="val">${d.total_ht.toFixed(2)} € HTVA</span></div>
+        <div class="devis-subtotal"><span>Marge (${Math.round(REGLES.marge*100)}%)</span><span class="val">+${(d.total_client-d.total_ht).toFixed(2)} €</span></div>
+        <div class="devis-total"><span>Prix de vente HTVA</span><span class="montant">${d.total_client.toFixed(2)} €</span></div>
+      </div>
+    </div>
+
+    <!-- OFFRE CLIENT -->
+    <div>
+      <div class="offre-card">
+        <h4>Offre commerciale — ${d.client}</h4>
+        <div class="sub">${d.style} · ${d.couleur} · ${d.L}×${d.H} cm</div>
+        <div class="offre-prestation">
+          <div class="titre">Conception & bureau d'études</div>
+          <div class="desc">Relevé précis, plans techniques, validation des contraintes</div>
+        </div>
+        <div class="offre-prestation">
+          <div class="titre">Fabrication sur mesure</div>
+          <div class="desc">Panneaux découpés, chants posés, finitions soignées — atelier belge</div>
+        </div>
+        ${d.hasPortes?`<div class="offre-prestation"><div class="titre">Portes battantes soft-close</div><div class="desc">Charnières Blum premium, réglage 3D en usine</div></div>`:''}
+        ${d.hasTiroirs?`<div class="offre-prestation"><div class="titre">Tiroirs Blumotion</div><div class="desc">Glissières soft-close silencieuses</div></div>`:''}
+        <div class="offre-prestation">
+          <div class="titre">Pose & finition sur site</div>
+          <div class="desc">Installation par nos techniciens, nettoyage chantier inclus</div>
+        </div>
+        <div class="offre-prix">
+          <div class="lbl">Montant total TVAC (TVA 21%)</div>
+          <div class="montant">${d.total_tvac.toLocaleString('fr-BE',{minimumFractionDigits:2})} €</div>
+        </div>
+        <div class="offre-acompte">
+          <div class="acompte-box"><div class="pct">${d.acompte.toLocaleString('fr-BE',{minimumFractionDigits:2})} €</div><div class="lbl">Acompte 40% à la commande</div></div>
+          <div class="acompte-box"><div class="pct">${d.solde.toLocaleString('fr-BE',{minimumFractionDigits:2})} €</div><div class="lbl">Solde 60% à la livraison</div></div>
+        </div>
+      </div>
+      <div style="background:#EAF3DE;border-radius:8px;padding:12px 14px;font-size:12px;color:#1A6B3C">
+        ✓ Offre valable 30 jours · Délai fabrication ~3 semaines après acompte<br>
+        ✓ Garantie 2 ans pièces et main d'œuvre · SAV réactif
+      </div>
+    </div>
+  </div>
+  </div>`;
+}
+
+// ── BSuite CSV ──────────────────────────────────────────────
+function renderBsuite(d){
+  const preview=d.csvRows.slice(0,8).join('\n')+(d.csvRows.length>8?'\n...':'');
+  return `<div class="tab-content" id="tc-bsuite">
+  <div class="card">
+    <div class="card-hdr"><h4>⚙️ Worklist BSuite — Import Configurator</h4><span class="info">${d.csvRows.length-1} panneaux</span></div>
+    <div class="card-body" style="padding:14px">
+      <p style="font-size:12px;color:#888;margin-bottom:10px">Fichier CSV prêt pour import dans BSuite via Import Configurator. Format : point-virgule, UTF-8.</p>
+      <div class="csv-preview"><pre><span class="csv-hdr">${d.csvRows[0]}</span>\n${d.csvRows.slice(1,8).join('\n')}${d.csvRows.length>8?'\n<span style="color:#888">... '+( d.csvRows.length-8)+' lignes supplémentaires</span>':''}</pre></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn-sm orange" onclick="downloadCSV()">⬇ Télécharger CSV</button>
+        <button class="btn-sm" onclick="copyCSV()">📋 Copier</button>
+      </div>
+      <div style="margin-top:12px;background:#FFF3E6;border-radius:6px;padding:10px;font-size:11px;color:#854F0B">
+        💡 <strong>Instructions BSuite :</strong> BSuite → Worklist → Import → sélectionner ce fichier CSV → vérifier le mapping des colonnes → valider → lancer.
+      </div>
+    </div>
+  </div>
+  </div>`;
+}
+
+// ─── EXPORTS ─────────────────────────────────────────────────
+function downloadCSV(){
+  if(!window._lastResult)return;
+  const csv=window._lastResult.csvRows.join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`IM_BSuite_${window._lastResult.client.replace(/\s+/g,'_')}.csv`;
+  a.click();
+}
+
+function downloadSVG(){
+  const svg=document.getElementById('planSVG');
+  if(!svg)return;
+  const blob=new Blob([svg.innerHTML],{type:'image/svg+xml'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`IM_Plan2D_${(window._lastResult?.client||'').replace(/\s+/g,'_')}.svg`;
+  a.click();
+}
+
+function copyCSV(){
+  if(!window._lastResult)return;
+  navigator.clipboard.writeText(window._lastResult.csvRows.join('\n')).then(()=>{
+    alert('CSV copié dans le presse-papiers');
+  });
+}
+
+// ─── CONNEXION ODOO ──────────────────────────────────────────
+// Correspondance champs Studio → champs calculateur
+const FIELD_MAP = {
+  type: {
+    odoo_field: 'x_studio_type_de_projet',
+    map: {
+      'Bibliothèque': 'bibliotheque',
+      'Cuisine':      'cuisine',
+      'Dressing':     'dressing',
+      'Bureau':       'bureau',
+      'Rangement':    'rangement',
+    }
+  },
+  style: {
+    odoo_field: 'x_studio_style_souhaite',
+    map: {
+      'Moderne':      'Moderne',
+      'Scandinave':   'Scandinave',
+      'Classique':    'Classique',
+      'Industriel':   'Industriel',
+      'Naturel':      'Naturel',
+    }
+  },
+  L:       { odoo_field: 'x_studio_largeur_piece_cm',        direct: true },
+  H:       { odoo_field: 'x_studio_hauteur_sous_plafond_cm', direct: true },
+  P:       { odoo_field: 'x_studio_longueur_piece_cm',       direct: true },
+  client:  { odoo_field: 'partner_name',                     direct: true },
+  couleur: { odoo_field: 'x_studio_style_souhaite',          direct: false },
+  corniche:{ odoo_field: 'x_studio_avec_cornichemoulure',    boolean: true },
+};
+
+const EXTRA_FIELDS = [
+  'partner_name','contact_name',
+  'x_studio_type_de_projet','x_studio_style_souhaite',
+  'x_studio_largeur_piece_cm','x_studio_longueur_piece_cm','x_studio_hauteur_sous_plafond_cm',
+  'x_studio_avec_cornichemoulure','x_studio_description_projet_client',
+  'x_studio_contraintes_particulieres','x_studio_budget_client',
+  'x_studio_fenetres_a_integrer','x_studio_portes_a_integrer',
+  'x_studio_prisesinterrupteurs_a_integrer','x_studio_irregularites_murs',
+];
+
+let odooRecord = null;
+
+async function jrpc(url, svc, method, params) {
+  const r = await fetch(`${url}/jsonrpc`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
+    body: JSON.stringify({jsonrpc:'2.0', method:'call', id:1,
+      params: {service:svc, method, args:params}})
+  });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error.data?.message || d.error.message);
+  return d.result;
+}
+
+async function loadFromOdoo() {
+  const url    = document.getElementById('oUrl').value.trim().replace(/\/$/,'');
+  const db     = document.getElementById('oDb').value.trim();
+  const login  = document.getElementById('oLogin').value.trim();
+  const pwd    = document.getElementById('oPwd').value;
+  const leadId = parseInt(document.getElementById('oLeadId').value);
+  const status = document.getElementById('connStatus');
+  const banner = document.getElementById('odooBanner');
+
+  if (!url || !db || !login || !pwd || !leadId) {
+    status.innerHTML = '<span class="conn-err">⚠ Remplissez tous les champs</span>';
+    return;
+  }
+
+  status.innerHTML = '⏳ Connexion...';
+  document.getElementById('odoo-status').textContent = '⏳ Connexion Odoo...';
+
+  try {
+    // Authentification
+    const uid = await jrpc(url, 'common', 'authenticate', [db, login, pwd, {}]);
+    if (!uid) throw new Error('Identifiants incorrects');
+
+    // Lecture du lead
+    const recs = await jrpc(url, 'object', 'execute_kw', [
+      db, uid, 'crm.lead', 'read',
+      [[leadId]], {fields: EXTRA_FIELDS, context: {lang: 'fr_FR'}}
+    ]);
+
+    if (!recs || !recs[0]) throw new Error(`Lead ID ${leadId} introuvable`);
+    odooRecord = recs[0];
+
+    // Pré-remplir le formulaire
+    prefillForm(odooRecord);
+
+    // Statut OK
+    const clientName = odooRecord.partner_name || odooRecord.contact_name || 'Client';
+    status.innerHTML = `<span class="conn-ok">✓ Connecté — ${clientName}</span>`;
+    document.getElementById('odoo-status').textContent = `✓ Lead #${leadId} chargé`;
+    banner.className = 'odoo-banner ok';
+
+    // Lancer le calcul automatiquement
+    calc();
+
+  } catch(e) {
+    status.innerHTML = `<span class="conn-err">✗ Erreur: ${e.message}</span>`;
+    document.getElementById('odoo-status').textContent = '✗ Connexion échouée';
+    banner.className = 'odoo-banner err';
+    // Mode manuel : afficher alerte utile
+    showManualFallback(e.message);
+  }
+}
+
+function prefillForm(rec) {
+  // Client
+  const clientName = rec.partner_name || rec.contact_name || '';
+  document.getElementById('client').value = clientName;
+
+  // Type de projet
+  const typeMap = {
+    'Bibliothèque':'bibliotheque','Cuisine':'cuisine','Dressing':'dressing',
+    'Bureau':'bureau','Rangement':'rangement','Salle de bain':'rangement','Autre':'rangement'
+  };
+  const typeVal = typeMap[rec.x_studio_type_de_projet] || '';
+  if (typeVal) {
+    document.getElementById('type').value = typeVal;
+    onTypeChange();
+  }
+
+  // Style
+  const styleMap = {
+    'Moderne':'Moderne','Scandinave':'Scandinave','Classique':'Classique',
+    'Industriel':'Industriel','Naturel':'Naturel','Contemporain':'Moderne'
+  };
+  const styleVal = styleMap[rec.x_studio_style_souhaite] || '';
+  if (styleVal) document.getElementById('style').value = styleVal;
+
+  // Dimensions (cm)
+  if (rec.x_studio_largeur_piece_cm)         document.getElementById('L').value = rec.x_studio_largeur_piece_cm;
+  if (rec.x_studio_longueur_piece_cm)        document.getElementById('P').value = rec.x_studio_longueur_piece_cm;
+  if (rec.x_studio_hauteur_sous_plafond_cm)  document.getElementById('H').value = rec.x_studio_hauteur_sous_plafond_cm;
+
+  // Options booléennes
+  if (rec.x_studio_avec_cornichemoulure) {
+    document.getElementById('corniche').checked = true;
+    document.getElementById('corniche-h').style.display = 'block';
+  }
+  if (rec.x_studio_fenetres_a_integrer || rec.x_studio_portes_a_integrer) {
+    // portes présentes = suggérer portes battantes
+    document.getElementById('portes').checked = true;
+  }
+  if (rec.x_studio_prisesinterrupteurs_a_integrer) {
+    document.getElementById('prise').checked = true;
+  }
+  if (rec.x_studio_irregularites_murs) {
+    document.getElementById('irregG').checked = true;
+  }
+
+  // Afficher les infos lues dans un panneau
+  showOdooInfo(rec);
+}
+
+function showOdooInfo(rec) {
+  // Ajouter un panneau d'info dans le formulaire gauche
+  const existing = document.getElementById('odoo-info-panel');
+  if (existing) existing.remove();
+
+  const info = document.createElement('div');
+  info.id = 'odoo-info-panel';
+  info.style.cssText = 'padding:12px 14px;border-bottom:1px solid var(--border);background:#F0F8F0';
+  info.innerHTML = `
+    <div style="font-size:10px;font-weight:700;color:#1A6B3C;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">
+      ✓ Données chargées depuis Odoo
+    </div>
+    ${rec.partner_name ? `<div style="font-size:12px;color:#333;margin-bottom:3px"><b>Client :</b> ${rec.partner_name}</div>` : ''}
+    ${rec.x_studio_type_de_projet ? `<div style="font-size:12px;color:#333;margin-bottom:3px"><b>Type :</b> ${rec.x_studio_type_de_projet}</div>` : ''}
+    ${rec.x_studio_style_souhaite ? `<div style="font-size:12px;color:#333;margin-bottom:3px"><b>Style :</b> ${rec.x_studio_style_souhaite}</div>` : ''}
+    ${rec.x_studio_largeur_piece_cm ? `<div style="font-size:12px;color:#333;margin-bottom:3px"><b>Dimensions :</b> ${rec.x_studio_largeur_piece_cm}×${rec.x_studio_longueur_piece_cm||'?'}×${rec.x_studio_hauteur_sous_plafond_cm||'?'} cm</div>` : ''}
+    ${rec.x_studio_budget_client ? `<div style="font-size:12px;color:#333;margin-bottom:3px"><b>Budget client :</b> ${rec.x_studio_budget_client} €</div>` : ''}
+    ${rec.x_studio_description_projet_client ? `<div style="font-size:11px;color:#666;margin-top:6px;font-style:italic">"${rec.x_studio_description_projet_client.substring(0,100)}${rec.x_studio_description_projet_client.length>100?'...':''}"</div>` : ''}
+    <div style="font-size:10px;color:#888;margin-top:6px">Lead #${rec.id} · Champs non remplis = saisie manuelle requise</div>
+  `;
+
+  const formSections = document.querySelector('.panel-left');
+  formSections.insertBefore(info, formSections.firstChild);
+}
+
+function showManualFallback(errMsg) {
+  // Si CORS bloque, afficher un guide de saisie manuelle
+  const info = document.createElement('div');
+  info.style.cssText = 'padding:10px 14px;background:#FFF3E6;border-bottom:1px solid var(--border)';
+  info.innerHTML = `
+    <div style="font-size:11px;font-weight:700;color:#854F0B;margin-bottom:4px">
+      ⚠ Connexion Odoo impossible (${errMsg})
+    </div>
+    <div style="font-size:11px;color:#666">
+      Remplissez les champs manuellement depuis la checklist Odoo.
+      Cette restriction CORS est normale en démo — en production le calculateur sera sur le même domaine.
+    </div>
+  `;
+  const existing = document.getElementById('odoo-info-panel');
+  if (existing) existing.replaceWith(info);
+  else document.querySelector('.panel-left').insertBefore(info, document.querySelector('.panel-left').firstChild);
+}
+
+// Lire les paramètres URL au chargement (depuis le bouton Studio Odoo)
+(function initFromURL() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('url'))  document.getElementById('oUrl').value    = decodeURIComponent(p.get('url'));
+  if (p.get('db'))   document.getElementById('oDb').value     = decodeURIComponent(p.get('db'));
+  if (p.get('id'))   document.getElementById('oLeadId').value = p.get('id');
+  if (p.get('login'))document.getElementById('oLogin').value  = decodeURIComponent(p.get('login'));
+  // Si url + id fournis depuis Odoo, tenter connexion auto (nécessite login/pwd manuels)
+  if (p.get('url') && p.get('id')) {
+    document.getElementById('connStatus').innerHTML =
+      '<span style="color:#FFB080">⚡ URL pré-remplie — entrez vos identifiants et cliquez Charger</span>';
+  }
+})();
+
+function exportToOdoo(){
+  if(!window._lastResult){alert('Calculez d\'abord un projet.');return;}
+  const params=new URLSearchParams({
+    client:window._lastResult.client,
+    total:window._lastResult.total_tvac,
+    acompte:window._lastResult.acompte
+  });
+  alert(`Intégration Odoo :\n\nLes lignes du devis seront importées automatiquement.\nMontant TVAC : ${window._lastResult.total_tvac} €\nAcompte 40% : ${window._lastResult.acompte} €\n\n(Connexion Odoo à configurer pour la production)`);
+}
+</script>
+</body>
+</html>
